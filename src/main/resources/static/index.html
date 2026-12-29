@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AICTE Complaint & SLA Monitoring Dashboard</title>
+<style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
+
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #1e1b4b 100%);
+      background-attachment: fixed;
+      color: #f8fafc;
+      padding: 28px 20px;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; }
+
+    /* Header Bar */
+    header {
+      background: rgba(30, 41, 59, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #93c5fd, #c4b5fd, #f9a8d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.3px;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 11px 20px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.45);
+    }
+    .btn-primary:hover { box-shadow: 0 6px 20px rgba(99, 102, 241, 0.65); }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #db2777);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45);
+    }
+    .btn-danger:hover { box-shadow: 0 6px 20px rgba(219, 39, 119, 0.65); }
+
+    /* KPI Cards Grid */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .card {
+      padding: 18px 16px;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .card h3 {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+    }
+    .card .val {
+      font-size: 1.9rem;
+      font-weight: 800;
+    }
+
+    /* Individual Pastel Cards */
+    .cards .card:nth-child(1) { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); border-left: 5px solid #4338ca; }
+    .cards .card:nth-child(1) h3, .cards .card:nth-child(1) .val { color: #1e1b4b; }
+
+    .cards .card:nth-child(2) { background: linear-gradient(135deg, #e0f2fe, #bae6fd); border-left: 5px solid #0284c7; }
+    .cards .card:nth-child(2) h3, .cards .card:nth-child(2) .val { color: #0c4a6e; }
+
+    .cards .card:nth-child(3) { background: linear-gradient(135deg, #fef3c7, #fde68a); border-left: 5px solid #d97706; }
+    .cards .card:nth-child(3) h3, .cards .card:nth-child(3) .val { color: #78350f; }
+
+    .cards .card:nth-child(4), .card.escalated { background: linear-gradient(135deg, #ffe4e6, #fecdd3); border-left: 5px solid #e11d48; }
+    .cards .card:nth-child(4) h3, .cards .card:nth-child(4) .val { color: #881337; }
+
+    .cards .card:nth-child(5), .card.resolved { background: linear-gradient(135deg, #dcfce7, #bbf7d0); border-left: 5px solid #16a34a; }
+    .cards .card:nth-child(5) h3, .cards .card:nth-child(5) .val { color: #14532d; }
+
+    .cards .card:nth-child(6), .card.repeat { background: linear-gradient(135deg, #ffedd5, #fed7aa); border-left: 5px solid #ea580c; }
+    .cards .card:nth-child(6) h3, .cards .card:nth-child(6) .val { color: #7c2d12; }
+
+    .cards .card:nth-child(7) { background: linear-gradient(135deg, #f3e8ff, #e9d5ff); border-left: 5px solid #7e22ce; }
+    .cards .card:nth-child(7) h3, .cards .card:nth-child(7) .val { color: #4c1d95; }
+
+    /* Dark Glass Panels */
+    .panel {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+      margin-bottom: 24px;
+    }
+
+    .panel h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #e2e8f0;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder, textarea::placeholder { color: #64748b; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25);
+    }
+
+    textarea { resize: vertical; min-height: 70px; }
+
+    /* Table & Filters */
+    .filters {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.9rem;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th {
+      background: linear-gradient(90deg, #1e3a8a, #3730a3);
+      color: #f8fafc;
+      font-weight: 700;
+      text-align: left;
+      padding: 13px 12px;
+      letter-spacing: 0.3px;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      color: #e2e8f0;
+      vertical-align: middle;
+    }
+
+    tbody tr {
+      background: rgba(15, 23, 42, 0.45);
+      transition: background 0.15s ease;
+    }
+    tbody tr:hover { background: rgba(51, 65, 85, 0.65); }
+
+    tbody td small { color: #94a3b8 !important; }
+
+    tbody td select {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+    }
+
+    /* Status Badges */
+    .badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: inline-block;
+      letter-spacing: 0.3px;
+    }
+    .OPEN { background: #bae6fd; color: #0369a1; }
+    .ASSIGNED { background: #c7d2fe; color: #3730a3; }
+    .IN_PROGRESS { background: #fde68a; color: #92400e; }
+    .ESCALATED { background: #fecdd3; color: #be123c; }
+    .RESOLVED { background: #bbf7d0; color: #166534; }
+
+    .repeat-tag {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-left: 8px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AICTE Complaint & SLA Monitoring Dashboard</h1>
+      <button class="btn btn-danger" onclick="runSlaCheck()">Run Auto-SLA Escalation Check</button>
+    </header>
+
+    <!-- Summary KPI Cards -->
+    <div class="cards">
+      <div class="card"><h3>Total Complaints</h3><div class="val" id="kpiTotal">0</div></div>
+      <div class="card"><h3>Open</h3><div class="val" id="kpiOpen">0</div></div>
+      <div class="card"><h3>In Progress / Assigned</h3><div class="val" id="kpiActive">0</div></div>
+      <div class="card escalated"><h3>Escalated (SLA Breached)</h3><div class="val" id="kpiEscalated">0</div></div>
+      <div class="card resolved"><h3>Resolved</h3><div class="val" id="kpiResolved">0</div></div>
+      <div class="card repeat"><h3>Repeat Issues</h3><div class="val" id="kpiRepeat">0</div></div>
+      <div class="card"><h3>Resolution Rate</h3><div class="val" id="kpiRate">0%</div></div>
+    </div>
+
+    <!-- Submit New Complaint Form -->
+    <div class="panel">
+      <h2>Submit New Complaint</h2>
+      <form id="complaintForm">
+        <div class="form-grid">
+          <input type="text" id="institutionName" placeholder="Institution / College Name" required />
+          <select id="category" required>
+            <option value="">Select Category</option>
+            <option value="Fees">Fees & Refunds</option>
+            <option value="Scholarship">Scholarship</option>
+            <option value="Infrastructure">Infrastructure</option>
+            <option value="Faculty">Faculty / Academics</option>
+            <option value="Ragging">Anti-Ragging</option>
+          </select>
+          <input type="number" id="userId" placeholder="User ID (optional, e.g., 1)" />
+        </div>
+        <textarea id="description" placeholder="Describe the complaint in detail..." required></textarea>
+        <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Submit Complaint (Auto 7-Day SLA)</button>
+      </form>
+    </div>
+
+    <!-- Complaints Table -->
+    <div class="panel">
+      <div class="filters">
+        <h2 style="margin: 0; margin-right: auto;">All Complaints</h2>
+        <select id="statusFilter" style="width: 180px;" onchange="loadComplaints()">
+          <option value="">All Statuses</option>
+          <option value="OPEN">OPEN</option>
+          <option value="ASSIGNED">ASSIGNED</option>
+          <option value="IN_PROGRESS">IN_PROGRESS</option>
+          <option value="ESCALATED">ESCALATED</option>
+          <option value="RESOLVED">RESOLVED</option>
+        </select>
+      </div>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Institution</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>SLA Deadline</th>
+              <th>Bureau</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="complaintsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = '/api';
+    let bureaus = [];
+
+    async function init() {
+      await loadBureaus();
+      await loadSummary();
+      await loadComplaints();
+    }
+
+    async function loadBureaus() {
+      const res = await fetch(`${API}/bureaus`);
+      bureaus = await res.json();
+    }
+
+    async function loadSummary() {
+      const res = await fetch(`${API}/dashboard/summary`);
+      const s = await res.json();
+      document.getElementById('kpiTotal').innerText = s.total;
+      document.getElementById('kpiOpen').innerText = s.open;
+      document.getElementById('kpiActive').innerText = (s.assigned || 0) + (s.inProgress || 0);
+      document.getElementById('kpiEscalated').innerText = s.escalated;
+      document.getElementById('kpiResolved').innerText = s.resolved;
+      document.getElementById('kpiRepeat').innerText = s.repeatIssues;
+      document.getElementById('kpiRate').innerText = s.resolutionRate + '%';
+    }
+
+    async function loadComplaints() {
+      const status = document.getElementById('statusFilter').value;
+      const url = status ? `${API}/complaints?status=${status}` : `${API}/complaints`;
+      const res = await fetch(url);
+      const list = await res.json();
+
+      const tbody = document.getElementById('complaintsTableBody');
+      tbody.innerHTML = list.map(c => {
+        const bureauName = bureaus.find(b => b.bureauId === c.bureauId)?.bureauName || 'Unassigned';
+        const repeatBadge = c.isRepeat ? `<span class="repeat-tag">REPEAT #${c.repeatCount}</span>` : '';
+        const bureauOptions = bureaus.map(b => `<option value="${b.bureauId}" ${b.bureauId === c.bureauId ? 'selected' : ''}>${b.bureauName}</option>`).join('');
+
+        return `
+          <tr>
+            <td>#${c.complaintId}</td>
+            <td><strong>${c.institutionName}</strong>${repeatBadge}<br><small style="color:#6b7280">${c.description}</small></td>
+            <td>${c.category}</td>
+            <td><span class="badge ${c.status}">${c.status}</span></td>
+            <td>${c.slaDeadline}</td>
+            <td>
+              <select style="width:140px; padding:4px;" onchange="assignBureau(${c.complaintId}, this.value)">
+                <option value="">Assign...</option>
+                ${bureauOptions}
+              </select>
+            </td>
+            <td>
+              <select style="width:130px; padding:4px;" onchange="updateStatus(${c.complaintId}, this.value)">
+                <option value="">Change status...</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="RESOLVED">RESOLVED</option>
+                <option value="ESCALATED">ESCALATED</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('complaintForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        institutionName: document.getElementById('institutionName').value,
+        category: document.getElementById('category').value,
+        description: document.getElementById('description').value,
+        userId: document.getElementById('userId').value ? Number(document.getElementById('userId').value) : null
+      };
+      await fetch(`${API}/complaints`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      e.target.reset();
+      await loadSummary();
+      await loadComplaints();
+    });
+
+    async function assignBureau(id, bureauId) {
+      if (!bureauId) return;
+      await fetch(`${API}/complaints/${id}/assign`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bureauId: Number(bureauId), remarks: 'Assigned from dashboard' })
+      });
+      await loadSummary();
+      await loadComplaints();
+    }
+
+    async function updateStatus(id, status) {
+      if (!status) return;
+      await fetch(`${API}/complaints/${id}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, remarks: 'Updated from dashboard' })
+      });
+      await loadSummary();
+      await loadComplaints();
+    }
+
+    async function runSlaCheck() {
+      const res = await fetch(`${API}/complaints/escalate-overdue`, { method: 'POST' });
+      const data = await res.json();
+      alert(data.message);
+      await loadSummary();
+      await loadComplaints();
+    }
+
+    init();
+  </script>
+</body>
+</html>
